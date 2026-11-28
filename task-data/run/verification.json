@@ -1,0 +1,505 @@
+{
+  "threshold_paste_light": 0.35,
+  "mid": {
+    "cells": [
+      {
+        "cell": [
+          0,
+          0
+        ],
+        "xy": [
+          50,
+          140
+        ],
+        "luma": 0.771,
+        "bright_paste": true,
+        "paste_expected_now": false,
+        "finding": "EARLY PRINT"
+      },
+      {
+        "cell": [
+          0,
+          1
+        ],
+        "xy": [
+          90,
+          140
+        ],
+        "luma": 0.7697,
+        "bright_paste": true,
+        "paste_expected_now": true,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          0,
+          2
+        ],
+        "xy": [
+          130,
+          140
+        ],
+        "luma": 0.7808,
+        "bright_paste": true,
+        "paste_expected_now": true,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          0,
+          3
+        ],
+        "xy": [
+          170,
+          140
+        ],
+        "luma": 0.0591,
+        "bright_paste": false,
+        "paste_expected_now": false,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          1,
+          1
+        ],
+        "xy": [
+          90,
+          180
+        ],
+        "luma": 0.7748,
+        "bright_paste": true,
+        "paste_expected_now": true,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          1,
+          2
+        ],
+        "xy": [
+          130,
+          180
+        ],
+        "luma": 0.7786,
+        "bright_paste": true,
+        "paste_expected_now": true,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          1,
+          3
+        ],
+        "xy": [
+          170,
+          180
+        ],
+        "luma": 0.3234,
+        "bright_paste": false,
+        "paste_expected_now": true,
+        "finding": "MISSING PRINT"
+      },
+      {
+        "cell": [
+          1,
+          4
+        ],
+        "xy": [
+          210,
+          180
+        ],
+        "luma": 0.0565,
+        "bright_paste": false,
+        "paste_expected_now": false,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          2,
+          1
+        ],
+        "xy": [
+          90,
+          220
+        ],
+        "luma": 0.7752,
+        "bright_paste": true,
+        "paste_expected_now": true,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          2,
+          2
+        ],
+        "xy": [
+          130,
+          220
+        ],
+        "luma": 0.3274,
+        "bright_paste": false,
+        "paste_expected_now": false,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          2,
+          3
+        ],
+        "xy": [
+          170,
+          220
+        ],
+        "luma": 0.3236,
+        "bright_paste": false,
+        "paste_expected_now": false,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          2,
+          4
+        ],
+        "xy": [
+          210,
+          220
+        ],
+        "luma": 0.3177,
+        "bright_paste": false,
+        "paste_expected_now": false,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          2,
+          5
+        ],
+        "xy": [
+          250,
+          220
+        ],
+        "luma": 0.0589,
+        "bright_paste": false,
+        "paste_expected_now": false,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          3,
+          1
+        ],
+        "xy": [
+          90,
+          260
+        ],
+        "luma": 0.0593,
+        "bright_paste": false,
+        "paste_expected_now": false,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          3,
+          2
+        ],
+        "xy": [
+          130,
+          260
+        ],
+        "luma": 0.3269,
+        "bright_paste": false,
+        "paste_expected_now": false,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          4,
+          2
+        ],
+        "xy": [
+          130,
+          300
+        ],
+        "luma": 0.0572,
+        "bright_paste": false,
+        "paste_expected_now": false,
+        "finding": "OK"
+      }
+    ],
+    "errors": [
+      {
+        "cell": [
+          0,
+          0
+        ],
+        "xy": [
+          50,
+          140
+        ],
+        "luma": 0.771,
+        "bright_paste": true,
+        "paste_expected_now": false,
+        "finding": "EARLY PRINT"
+      },
+      {
+        "cell": [
+          1,
+          3
+        ],
+        "xy": [
+          170,
+          180
+        ],
+        "luma": 0.3234,
+        "bright_paste": false,
+        "paste_expected_now": true,
+        "finding": "MISSING PRINT"
+      }
+    ],
+    "planted": {
+      "missing": [
+        1,
+        3
+      ],
+      "early": [
+        0,
+        0
+      ]
+    }
+  },
+  "final": {
+    "cells": [
+      {
+        "cell": [
+          0,
+          0
+        ],
+        "xy": [
+          50,
+          140
+        ],
+        "luma": 0.2751,
+        "bright_paste": false,
+        "paste_expected_now": false,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          0,
+          1
+        ],
+        "xy": [
+          90,
+          140
+        ],
+        "luma": 0.7764,
+        "bright_paste": true,
+        "paste_expected_now": true,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          0,
+          2
+        ],
+        "xy": [
+          130,
+          140
+        ],
+        "luma": 0.791,
+        "bright_paste": true,
+        "paste_expected_now": true,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          0,
+          3
+        ],
+        "xy": [
+          170,
+          140
+        ],
+        "luma": 0.0564,
+        "bright_paste": false,
+        "paste_expected_now": false,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          1,
+          1
+        ],
+        "xy": [
+          90,
+          180
+        ],
+        "luma": 0.7849,
+        "bright_paste": true,
+        "paste_expected_now": true,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          1,
+          2
+        ],
+        "xy": [
+          130,
+          180
+        ],
+        "luma": 0.7841,
+        "bright_paste": true,
+        "paste_expected_now": true,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          1,
+          3
+        ],
+        "xy": [
+          170,
+          180
+        ],
+        "luma": 0.7604,
+        "bright_paste": true,
+        "paste_expected_now": true,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          1,
+          4
+        ],
+        "xy": [
+          210,
+          180
+        ],
+        "luma": 0.0605,
+        "bright_paste": false,
+        "paste_expected_now": false,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          2,
+          1
+        ],
+        "xy": [
+          90,
+          220
+        ],
+        "luma": 0.7752,
+        "bright_paste": true,
+        "paste_expected_now": true,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          2,
+          2
+        ],
+        "xy": [
+          130,
+          220
+        ],
+        "luma": 0.779,
+        "bright_paste": true,
+        "paste_expected_now": true,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          2,
+          3
+        ],
+        "xy": [
+          170,
+          220
+        ],
+        "luma": 0.7638,
+        "bright_paste": true,
+        "paste_expected_now": true,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          2,
+          4
+        ],
+        "xy": [
+          210,
+          220
+        ],
+        "luma": 0.768,
+        "bright_paste": true,
+        "paste_expected_now": true,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          2,
+          5
+        ],
+        "xy": [
+          250,
+          220
+        ],
+        "luma": 0.0578,
+        "bright_paste": false,
+        "paste_expected_now": false,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          3,
+          1
+        ],
+        "xy": [
+          90,
+          260
+        ],
+        "luma": 0.0608,
+        "bright_paste": false,
+        "paste_expected_now": false,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          3,
+          2
+        ],
+        "xy": [
+          130,
+          260
+        ],
+        "luma": 0.7808,
+        "bright_paste": true,
+        "paste_expected_now": true,
+        "finding": "OK"
+      },
+      {
+        "cell": [
+          4,
+          2
+        ],
+        "xy": [
+          130,
+          300
+        ],
+        "luma": 0.0579,
+        "bright_paste": false,
+        "paste_expected_now": false,
+        "finding": "OK"
+      }
+    ],
+    "errors": [],
+    "planted": {
+      "missing": null,
+      "early": null
+    }
+  },
+  "unmeasured": []
+}

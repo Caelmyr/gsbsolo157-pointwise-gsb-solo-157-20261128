@@ -1,0 +1,100 @@
+{
+  "workspace_id": "ddd5b9a97630453fa9e94b421416d0d6",
+  "workspace_title": "Wet-paste small board \u00b7 two-hole head (rerun)",
+  "capture_ids": {
+    "lb": "e40dfa937bdb40cb83ea39f655192493",
+    "mid": "31c5f16b7fa94adda4308f7dcbff3ab3",
+    "fin": "dc0d6610b13a4ebca0060978c4f93389"
+  },
+  "result_ids": {
+    "aperture": "decc20414d82442daf60f4a825219cf9",
+    "pitch_same_press": "357d32b6f8c846c8b2fa84da56cc904d",
+    "pitch_split_press": "817407e930974622ac1eb3b956e9b46a",
+    "transfer_mid": "c541376aa4bd44aa8aa8140cf3f285c5",
+    "transfer_final": "b04fd6709db6445b9d1f1182be0e426e",
+    "transfer_head_row": "2231bacb95734f8485173ae71ad7779a"
+  },
+  "aperture_openings": [
+    {
+      "centre_x": 85.0,
+      "first": [
+        78,
+        67
+      ],
+      "last": [
+        92,
+        67
+      ],
+      "mean_transmission": 0.83387,
+      "opening": 1,
+      "width_px": 15,
+      "width_um": 300.0
+    },
+    {
+      "centre_x": 125.0,
+      "first": [
+        118,
+        67
+      ],
+      "last": [
+        132,
+        67
+      ],
+      "mean_transmission": 0.83667,
+      "opening": 2,
+      "width_px": 15,
+      "width_um": 300.0
+    }
+  ],
+  "stats": {
+    "aperture": {
+      "listed_openings": 2,
+      "original_stations": 131,
+      "widest_opening_um": 300.0
+    },
+    "pitch_same_press": {
+      "distance_mm": 0.8,
+      "observed": 68,
+      "stations": 68
+    },
+    "pitch_split_press": {
+      "distance_mm": 0.8,
+      "observed": 68,
+      "stations": 68
+    },
+    "transfer_mid": {
+      "apparent_paste_length_um": 520.0,
+      "expected_aperture_pixels": 181,
+      "native_coverage": 1.0,
+      "original_stations": 181,
+      "paste_bright_pixels": 26,
+      "paste_share_of_measured": 0.14365
+    },
+    "transfer_final": {
+      "apparent_paste_length_um": 780.0,
+      "expected_aperture_pixels": 181,
+      "native_coverage": 1.0,
+      "original_stations": 181,
+      "paste_bright_pixels": 39,
+      "paste_share_of_measured": 0.21547
+    },
+    "transfer_head_row": {
+      "apparent_paste_length_um": 600.0,
+      "expected_aperture_pixels": 131,
+      "native_coverage": 1.0,
+      "original_stations": 131,
+      "paste_bright_pixels": 30,
+      "paste_share_of_measured": 0.22901
+    }
+  },
+  "distance_same": {
+    "distance_mm": 0.8,
+    "observed": 68,
+    "stations": 68
+  },
+  "distance_split": {
+    "distance_mm": 0.8,
+    "observed": 68,
+    "stations": 68
+  }
+}
