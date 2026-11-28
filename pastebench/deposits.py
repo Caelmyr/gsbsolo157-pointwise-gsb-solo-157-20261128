@@ -5,54 +5,83 @@ from scipy.ndimage import label
 from .colour import luminance_from_frame
 from .cover import share, summaries
 from .spatial import image_points, read_polygon
-from .values import InputError, integer, mapping, rounded, value_range
+from .values import InputError, integer, mapping, member, rounded, value_range
+
+
+SCRAPE_DIRECTIONS = {
+    "left-to-right": "Left to right",
+    "right-to-left": "Right to left",
+}
 
 
 def deposition_threshold(params):
-    return value_range(params.get("paste_light",.35),"Paste brightness cutoff",.01,.99)
+    return value_range(params.get("paste_light", .35), "Paste brightness cutoff", .01, .99)
 
 
-def transfer_marks(frame,params):
-    recorded=params.get("aperture")
+def transfer_marks(frame, params):
+    recorded = params.get("aperture")
+    saved_direction = None
     if recorded is None:
-        points=params.get("points")
+        points = params.get("points")
         if points is None:
-            height,width=frame.shape
-            points=[[width//3,height//2],[width//2,height//2]]
+            height, width = frame.shape
+            points = [[width // 3, height // 2], [width // 2, height // 2]]
     else:
-        reference=mapping(recorded,"Saved aperture")
-        if reference.get("grid")!=list(frame.shape):
+        reference = mapping(recorded, "Saved aperture")
+        if reference.get("grid") != list(frame.shape):
             raise InputError("Choose stencil and print photographs already on the same grid.")
-        scale=value_range(reference.get("scale_mm"),"Saved aperture pixel size",.001,10)
-        if abs(scale/frame.metadata.mm_per_pixel-1)>.005:
+        scale = value_range(reference.get("scale_mm"), "Saved aperture pixel size", .001, 10)
+        if abs(scale / frame.metadata.mm_per_pixel - 1) > .005:
             raise InputError("Use equal pixel spacing for the stencil and print photographs.")
-        points=[reference.get("first"),reference.get("last")]
-    endpoints=image_points(points,frame.shape,"Aperture strip",2,2)
-    if round(endpoints[0,1])!=round(endpoints[1,1]):
+        points = [reference.get("first"), reference.get("last")]
+        saved_direction = reference.get("scrape_direction")
+    endpoints = image_points(points, frame.shape, "Aperture strip", 2, 2)
+    if round(endpoints[0, 1]) != round(endpoints[1, 1]):
         raise InputError("Use a row through the actual print.")
-    h,w=frame.shape
-    x0,x1=sorted(np.clip(np.rint(endpoints[:,0]).astype(int),0,w-1).tolist())
-    return min(max(0,round(endpoints[0,1])),h-1),x0,x1
+    h, w = frame.shape
+    x0, x1 = sorted(np.clip(np.rint(endpoints[:, 0]).astype(int), 0, w - 1).tolist())
+    return min(max(0, round(endpoints[0, 1])), h - 1), x0, x1, saved_direction
 
 
 def paste_transfer(frame, params):
-    row,left,right=transfer_marks(frame,params)
-    luma,native=luminance_from_frame(frame)
-    target=np.zeros(frame.shape,dtype=bool)
-    target[row,left:right+1]=True
-    observed=target & native
-    deposit=observed & (luma>=deposition_threshold(params))
-    old=int(observed.sum())
-    total=int(target.sum())
-    prints=int(deposit.sum())
+    row, left, right, saved_direction = transfer_marks(frame, params)
+    luma, native = luminance_from_frame(frame)
+    target = np.zeros(frame.shape, dtype=bool)
+    target[row, left:right + 1] = True
+    observed = target & native
+    deposit = observed & (luma >= deposition_threshold(params))
+    old = int(observed.sum())
+    total = int(target.sum())
+    prints = int(deposit.sum())
+    direction = member(params.get("scrape_direction", saved_direction or "left-to-right"),
+                       tuple(SCRAPE_DIRECTIONS), "Squeegee travel direction")
+    exit_column = right if direction == "left-to-right" else left
+    exit_observed = bool(native[row, exit_column])
+    exit_bright = bool(exit_observed and luma[row, exit_column] >= deposition_threshold(params))
+    if not exit_observed:
+        confirmed, exit_status = None, "exit-end original pixel is unmeasured"
+    elif exit_bright:
+        confirmed, exit_status = True, "exit-end original pixel reaches the paste brightness cutoff"
+    else:
+        confirmed, exit_status = False, "exit-end original pixel stays below the paste brightness cutoff"
+    statistics = {
+        "expected_aperture_pixels": total, "original_stations": old,
+        "paste_bright_pixels": prints, "native_coverage": share(old, total),
+        "paste_share_of_measured": share(prints, old),
+        "apparent_paste_length_um": rounded(prints * frame.metadata.mm_per_pixel * 1000, 4),
+        "scrape_direction": direction, "exit_end_column": int(exit_column),
+        "exit_end_observed": exit_observed, "exit_end_paste_confirmed": confirmed,
+    }
     return {
-        "title":"Pad transfer check","annotation":[[left,row],[right,row]],
-        "statistics":{"expected_aperture_pixels":total,"original_stations":old,
-                      "paste_bright_pixels":prints,"native_coverage":share(old,total),
-                      "paste_share_of_measured":share(prints,old),
-                      "apparent_paste_length_um":rounded(prints*frame.metadata.mm_per_pixel*1000,4)},
-        "legend":"Checks native optical response inside the original stencil opening. This line does not measure deposit height."
-    },{"main":np.where(observed,luma,np.nan),"support":observed,"selection":deposit,"uncertain":target & ~native}
+        "title": "Pad transfer check", "annotation": [[left, row], [right, row]],
+        "statistics": statistics,
+        "decision": {"usable": confirmed, "reason": "Paste at the squeegee exit end is confirmed only when "
+                     "the exit-end original pixel is measured and reaches the existing brightness cutoff. "
+                     + exit_status + "."},
+        "legend": ("Checks native optical response inside the original stencil opening. Coverage and the paste "
+                   "pixel share are still reported when the exit-end pixel cannot certify transfer. "
+                   "This line does not measure deposit height.")
+    }, {"main": np.where(observed, luma, np.nan), "support": observed, "selection": deposit, "uncertain": target & ~native}
 
 
 def paste_footprint(frame, params):

@@ -32,7 +32,7 @@ class Operation:
 
 TOOLS = OrderedDict([
     ("paste-apertures", Operation("Stencil aperture ledger", "Stencil foil", 1, 1, "line", stencil.aperture_ledger,
-                                  {"open_light":.42,"minimum_open_px":5}, "selection", "µm")),
+                                  {"open_light":.42,"minimum_open_px":5,"required_width_px":10,"width_basis":"opening"}, "selection", "µm")),
     ("stencil-transmission", Operation("Stencil transmission profile", "Stencil foil", 1, 1, "line", stencil.transmission_profile,
                                         {"open_light":.42,"minimum_open_px":5}, "selection", "relative light")),
     ("foil-webs", Operation("Inter-aperture web ledger", "Stencil foil", 1, 1, "line", stencil.web_ledger,
@@ -44,7 +44,7 @@ TOOLS = OrderedDict([
     ("foil-rail", Operation("Stencil rail light leaks", "Stencil foil", 1, 1, "polygon", coupon.foil_rail,
                               {"border_px":2,"maximum_foil_light":.25}, "selection", "pixels")),
     ("paste-transfer", Operation("Pad transfer check", "Test print", 1, 1, "line", deposits.paste_transfer,
-                                   {"paste_light":.35}, "selection", "µm")),
+                                   {"paste_light":.35,"scrape_direction":"left-to-right"}, "selection", "µm")),
     ("paste-footprint", Operation("Printed deposit footprint", "Test print", 1, 1, "polygon", deposits.paste_footprint,
                                     {"paste_light":.35}, "selection", "µm²")),
     ("paste-bridge", Operation("Possible paste bridging", "Test print", 1, 1, "polygon", deposits.deposit_bridges,

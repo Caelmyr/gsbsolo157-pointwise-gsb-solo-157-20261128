@@ -7,7 +7,13 @@ from scipy.ndimage import label
 from .colour import luminance_from_frame
 from .cover import summaries
 from .spatial import image_points, read_polygon
-from .values import InputError, integer, rounded, value_range
+from .values import InputError, integer, member, rounded, value_range
+
+
+WIDTH_BASES = {
+    "opening": "Main opening is wider",
+    "web": "Shorter side web is wider",
+}
 
 
 @dataclass(frozen=True)
@@ -48,6 +54,51 @@ def cutoffs(params):
     return threshold, size
 
 
+def ledger_options(params):
+    threshold, size = cutoffs(params)
+    required = integer(params.get("required_width_px", 10), "Required original pixel width", 1, 1500)
+    basis = member(params.get("width_basis", "opening"), tuple(WIDTH_BASES), "Width comparison basis")
+    return threshold, size, required, basis
+
+
+def side_foil_run(profile, start, step, threshold):
+    """Count consecutive observed dark foil pixels outward from one opening edge.
+
+    The run ends at the next observed through-light pixel. A missing detector
+    reading or the line end before such a pixel means this side is incomplete.
+    """
+    index = start
+    length = len(profile.luminous)
+    count = 0
+    while 0 <= index < length:
+        if not profile.observed[index]:
+            return {"length_px": None, "complete": False,
+                    "reason": "Missing scan before the next through-light pixel."}
+        if profile.luminous[index] >= threshold:
+            return {"length_px": count, "complete": True,
+                    "boundary_column": int(profile.left + index), "reason": None}
+        count += 1
+        index += step
+    return {"length_px": None, "complete": False,
+            "reason": "Reached the line end before the next through-light pixel."}
+
+
+def flanking_foil(profile, entry, threshold):
+    left_start = entry["first"][0] - profile.left - 1
+    right_start = entry["last"][0] - profile.left + 1
+    left = side_foil_run(profile, left_start, -1, threshold)
+    right = side_foil_run(profile, right_start, 1, threshold)
+    lengths = [side["length_px"] for side in (left, right) if side["length_px"] is not None]
+    return {
+        "left_dark_foil_px": left["length_px"], "left_run_complete": left["complete"],
+        "left_boundary_column": left.get("boundary_column"), "left_note": left["reason"],
+        "right_dark_foil_px": right["length_px"], "right_run_complete": right["complete"],
+        "right_boundary_column": right.get("boundary_column"), "right_note": right["reason"],
+        "shorter_dark_foil_px": min(lengths) if len(lengths) == 2 else None,
+        "both_sides_complete": left["complete"] and right["complete"],
+    }
+
+
 def bounded_openings(profile, threshold, minimum=1):
     lit = profile.observed & (profile.luminous >= threshold)
     rows = []
@@ -80,23 +131,44 @@ def row_planes(frame, profile, marks):
 
 def aperture_ledger(frame, params):
     profile = original_row(frame, params)
-    threshold, minimum = cutoffs(params)
-    openings = bounded_openings(profile,threshold,minimum)
+    threshold, minimum, required, basis = ledger_options(params)
+    openings = bounded_openings(profile, threshold, minimum)
+    scale = frame.metadata.mm_per_pixel
     for item in openings:
-        item["width_um"] = rounded(item["width_px"]*frame.metadata.mm_per_pixel*1000,4)
-    largest = max(openings,key=lambda item:item["width_px"],default=None)
+        item["width_um"] = rounded(item["width_px"] * scale * 1000, 4)
+        item.update(flanking_foil(profile, item, threshold))
+        item["opening_width_passes"] = item["width_px"] >= required
+        item["web_width_passes"] = item["both_sides_complete"] and item["shorter_dark_foil_px"] >= required
+        item["adopted"] = bool(item["opening_width_passes" if basis == "opening" else "web_width_passes"])
+    adopted = next((item for item in openings if item["adopted"]), None)
     guidance = None
-    if largest is not None:
-        guidance = {"first":largest["first"],"last":largest["last"],
-                    "scale_mm":frame.metadata.mm_per_pixel,"grid":list(frame.shape)}
+    if adopted is not None:
+        guidance = {"first": adopted["first"], "last": adopted["last"],
+                    "opening": adopted["opening"], "width_basis": basis,
+                    "scale_mm": scale, "grid": list(frame.shape)}
+    measured_webs = [item["shorter_dark_foil_px"] for item in openings if item["shorter_dark_foil_px"] is not None]
+    complete_pairs = sum(1 for item in openings if item["both_sides_complete"])
+    if basis == "opening":
+        reason = "The main opening width must reach the required original pixel width."
+    else:
+        reason = "Both outward dark-foil runs must be complete and the shorter one must reach the required original pixel width."
     report = {
-        "title":"Stencil aperture ledger","annotation":profile.endpoints,
-        "statistics":{"original_stations":int(profile.observed.sum()),"listed_openings":len(openings),
-                      "widest_opening_um":largest["width_um"] if largest else None},
-        "openings":openings,"guidance":guidance,
-        "legend":"Keeps measured bright openings bracketed by observed darker foil. Width is measured in the selected row."
+        "title": "Stencil aperture ledger", "annotation": profile.endpoints,
+        "statistics": {
+            "original_stations": int(profile.observed.sum()), "listed_openings": len(openings),
+            "openings_with_complete_side_webs": complete_pairs, "adopted_openings": sum(1 for item in openings if item["adopted"]),
+            "required_width_px": required,
+            "widest_opening_um": max((item["width_um"] for item in openings), default=None),
+            "widest_shorter_web_px": max(measured_webs, default=None),
+        },
+        "width_basis": basis, "width_basis_label": WIDTH_BASES[basis],
+        "openings": openings, "guidance": guidance,
+        "decision": {"usable": adopted is not None, "reason": reason if adopted is None
+                     else "The saved opening is the first listed opening that satisfies the selected width comparison."},
+        "legend": ("Dark foil is counted outward on the original row until the next measured through-light pixel; "
+                   "a missing scan or the line end leaves that side incomplete. The saved opening follows the selected width basis.")
     }
-    return report,row_planes(frame,profile,openings)
+    return report, row_planes(frame, profile, openings)
 
 
 def transmission_profile(frame, params):

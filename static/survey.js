@@ -9,6 +9,8 @@ const labels = {
   min_change:"Minimum crossing contrast", shift_x:"Horizontal shift (px)", shift_y:"Vertical shift (px)",
   second_shift_x:"Second photo horizontal shift (px)", second_shift_y:"Second photo vertical shift (px)",
   open_light:"Opening light cutoff", minimum_open_px:"Minimum opening width (px)",
+  required_width_px:"Required original pixel width", width_basis:"Width comparison",
+  scrape_direction:"Squeegee travel direction",
   paste_light:"Paste brightness cutoff", nominal_pitch_um:"Reference pitch (µm)",
   border_px:"Rail strip width (px)", maximum_foil_light:"Opaque rail light ceiling", rim_px:"Excluded rim (px)",
   descriptor:"Image cue", radius:"Sampling radius (px)", gain_limit:"Maximum channel gain",
@@ -44,6 +46,11 @@ const make = (tag, text, className) => {
   return node;
 };
 const itemLabel = (key) => labels[key] || key.replaceAll("_", " ");
+const choiceLabel = (key, value) => {
+  if (key === "width_basis") return value === "opening" ? "Main opening is wider" : "Shorter side web is wider";
+  if (key === "scrape_direction") return value === "left-to-right" ? "Left to right" : "Right to left";
+  return value;
+};
 const valueLabel = value => value === null || value === undefined ? "—" : typeof value === "boolean" ? (value ? "Yes" : "No") : typeof value === "object" ? JSON.stringify(value) : String(value);
 const err = error => notice(error.message, true);
 
@@ -255,9 +262,13 @@ async function listSpots() {
 }
 function configureField(key, initial) {
   const label = make("label", itemLabel(key), "field");
-  const options = {descriptor:["blue_trace","copper_tone","shade"], model:["translation","rigid","affine"], palette:Object.keys(palettes)};
+  const options = {
+    descriptor:["blue_trace","copper_tone","shade"], model:["translation","rigid","affine"],
+    palette:Object.keys(palettes),
+    width_basis:["opening","web"], scrape_direction:["left-to-right","right-to-left"],
+  };
   const entry = options[key] ? make("select") : make("input");
-  if (options[key]) entry.append(...options[key].map(value => option(value,value)));
+  if (options[key]) entry.append(...options[key].map(value => option(value, choiceLabel(key, value))));
   if (typeof initial === "number") {
     entry.type = "number";
     entry.step = "any";
@@ -348,8 +359,8 @@ function updateSavedApertureField() {
   const available = state.results.filter(item => item.operation === "paste-apertures" && item.report.guidance);
   select.replaceChildren(option("", "Use the current line"), ...available.map(item => {
     const opening = item.report.guidance;
-    return option(item.id, item.report.captures[0].name + " · row " + opening.first[1]
-      + " / columns " + opening.first[0] + "–" + opening.last[0]);
+    return option(item.id, item.report.captures[0].name + " · opening " + opening.opening
+      + " · row " + opening.first[1] + " / columns " + opening.first[0] + "–" + opening.last[0]);
   }));
   if (available.some(item => item.id === previous)) select.value = previous;
 }
@@ -366,7 +377,10 @@ function useSavedAperture(params) {
       || source.measurement.orientation !== current.measurement.orientation) {
     throw new Error("Choose a stencil and a test print on the same grid, pixel spacing and orientation.");
   }
-  params.aperture = opening;
+  params.aperture = {
+    first: opening.first, last: opening.last, grid: opening.grid, scale_mm: opening.scale_mm,
+    opening: opening.opening, width_basis: opening.width_basis,
+  };
 }
 
 function inputForMeasurement(save) {
