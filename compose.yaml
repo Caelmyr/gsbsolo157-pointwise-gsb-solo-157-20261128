@@ -1,0 +1,15 @@
+name: pastebench-160
+services:
+  workbench:
+    build: .
+    image: pastebench-inspection:160
+    init: true
+    network_mode: bridge
+    ports:
+      - "127.0.0.1:${PASTEBENCH_PORT:-8209}:8080"
+    environment:
+      PASTEBENCH_DATA: /data
+    volumes:
+      - survey-evidence:/data
+volumes:
+  survey-evidence:
