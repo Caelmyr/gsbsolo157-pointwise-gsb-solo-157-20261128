@@ -23,7 +23,7 @@ const palettes = {
   gray:"linear-gradient(90deg,#161719,#f8f8f8)",
   moss:"linear-gradient(90deg,#0a181a,#167053,#abc069,#f9efa7)",
 };
-const tabs = ["measure", "results", "exchange"];
+const tabs = ["measure", "results", "reflow", "exchange"];
 
 const fetchJSON = async (url, opts = {}) => {
   const response = await fetch(url, opts);
@@ -281,6 +281,7 @@ function updateFields() {
   element("parameter-fields").replaceChildren(...Object.entries(tool.defaults).map(([field, value]) => configureField(field,value)));
   element("advanced").value = "";
   updateSavedApertureField();
+  updateReflowOrderField();
   const examples = {
     overlap: {tiles:[{x:0,y:0},{x:25,y:3}]},
     classify:{training:[{land:"blue_trace",points:[[36,58],[52,58],[52,74],[36,74]]},
@@ -354,6 +355,19 @@ function updateSavedApertureField() {
   if (available.some(item => item.id === previous)) select.value = previous;
 }
 
+function updateReflowOrderField() {
+  const field = element("reflow-order-field");
+  if (!field) return;
+  const active = operation() === "paste-transfer";
+  field.hidden = !active;
+  if (!active) return;
+  const select = element("reflow-order");
+  const previous = select.value;
+  const plans = (typeof rc !== "undefined" && rc.plans) ? rc.plans : [];
+  select.replaceChildren(option("", "No reflow work order"), ...plans.map(plan => option(plan.id, plan.title + " · " + plan.board_type)));
+  if (plans.some(plan => plan.id === previous)) select.value = previous;
+}
+
 function useSavedAperture(params) {
   const id = element("saved-aperture").value;
   if (!id) return;
@@ -396,7 +410,11 @@ function inputForMeasurement(save) {
     else if (tool.drawing === "point") [params.x,params.y] = state.points[0];
     else if (tool.drawing !== "none") params.points = state.points;
   }
-  if (operation() === "paste-transfer") useSavedAperture(params);
+  if (operation() === "paste-transfer") {
+    useSavedAperture(params);
+    const order = element("reflow-order");
+    if (order && order.value) params.reflow_order_id = order.value;
+  }
   return { operation:operation(), captures, params, save };
 }
 function metrics(target, statistics) {
@@ -490,6 +508,7 @@ function showTab(key) {
     if (tab === key) element(tab + "-tab").setAttribute("aria-current", "page");
     else element(tab + "-tab").removeAttribute("aria-current");
   }
+  if (key === "reflow" && state.survey && typeof bootReflowData === "function") bootReflowData().catch(err);
 }
 async function listFindings() {
   if (!state.survey) return;

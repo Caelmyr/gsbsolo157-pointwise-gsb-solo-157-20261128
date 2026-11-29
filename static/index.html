@@ -7,6 +7,7 @@
   <title>PasteBench · Stencil print inspection</title>
   <link rel="stylesheet" href="/assets/survey.css">
   <script src="/assets/survey.js" defer></script>
+  <script src="/assets/reflow.js" defer></script>
 </head>
 <body>
   <header class="masthead">
@@ -39,6 +40,7 @@
       <nav class="tabs" aria-label="Workbench views">
         <button id="measure-tab" aria-current="page">Measure</button>
         <button id="results-tab">Saved findings <span id="result-count"></span></button>
+        <button id="reflow-tab">Reflow planning</button>
         <button id="exchange-tab">Exchange</button>
       </nav>
       <section id="measure-panel">
@@ -93,6 +95,111 @@
           </div>
         </article>
       </section>
+      <section id="reflow-panel" hidden>
+        <section class="section-head">
+          <h2>Reflow work cards and single-pass beat tables</h2>
+          <p>Ten-second beats, one whole-board mode per beat (upper heat, lower heat, forced air). Calibrated first-order approach snapped to whole degrees, half a degree rounded up. Re-plan whenever the paste batch, calibration sheet or work card changes.</p>
+        </section>
+        <nav class="subtabs" aria-label="Reflow views">
+          <button id="reflow-card-tab" aria-current="page">Work card</button>
+          <button id="reflow-plan-tab">Planned beat table</button>
+          <button id="reflow-run-tab">Independent oven record</button>
+        </nav>
+
+        <section id="reflow-card-view">
+          <div class="reflow-toolbar">
+            <label>Saved work card<select id="reflow-card-select"></select></label>
+            <button id="reflow-card-new" type="button">New card</button>
+            <button id="reflow-card-example" type="button">Load SG-4 example card</button>
+            <button id="reflow-card-save" type="button" class="primary">Save card</button>
+            <button id="reflow-card-delete" type="button" hidden>Delete card</button>
+          </div>
+          <p id="reflow-card-meta" class="soft-note"></p>
+          <div class="reflow-grid">
+            <div class="reflow-block">
+              <h3>Card header</h3>
+              <label>Card title<input id="rc-title" maxlength="100"></label>
+              <label>Solder paste designation<input id="rc-paste" maxlength="80"></label>
+              <div class="form-columns">
+                <label>Beat duration (s)<input id="rc-beat-seconds" type="number" min="1" max="600" value="10"></label>
+                <label>Closing forced-air beats<input id="rc-final-air" type="number" min="0" max="40" value="3"></label>
+                <label>Maximum planned beats<input id="rc-max-beats" type="number" min="1" max="80" value="40"></label>
+              </div>
+            </div>
+            <div class="reflow-block">
+              <h3>Mode names (one mode per beat, whole board)</h3>
+              <label>Upper heat<input id="rc-mode-top" maxlength="48" value="Upper heat"></label>
+              <label>Lower heat<input id="rc-mode-bottom" maxlength="48" value="Lower heat"></label>
+              <label>Forced air<input id="rc-mode-air" maxlength="48" value="Forced air"></label>
+            </div>
+          </div>
+          <div class="reflow-block">
+            <h3>Probe rows — entry actual and per-mode equilibrium / approach ratio</h3>
+            <p class="soft-note">Each probe row is a light-box needle on the work card. Equilibrium is the settled actual for a long mode hold; the ratio is the calibrated fraction of the remaining distance covered each beat.</p>
+            <div class="table-scroll"><table id="rc-probe-table"></table></div>
+            <button id="rc-probe-add" type="button">Add probe row</button>
+          </div>
+          <div class="reflow-grid">
+            <div class="reflow-block">
+              <h3>Solder positions (paste limits)</h3>
+              <div class="table-scroll"><table id="rc-pad-table"></table></div>
+              <button id="rc-pad-add" type="button">Add solder position</button>
+            </div>
+            <div class="reflow-block">
+              <h3>Optional attachments (top / back)</h3>
+              <div class="table-scroll"><table id="rc-att-table"></table></div>
+              <button id="rc-att-add" type="button">Add attachment</button>
+            </div>
+          </div>
+          <div class="reflow-toolbar">
+            <button id="reflow-plan-build" type="button" class="primary">Re-plan single pass</button>
+            <span id="reflow-card-notice" class="soft-note" aria-live="polite"></span>
+          </div>
+        </section>
+
+        <section id="reflow-plan-view" hidden>
+          <div id="reflow-proposals"></div>
+          <div id="reflow-plan-detail" hidden>
+            <div class="reflow-toolbar">
+              <h3 id="rp-board-type"></h3>
+              <button id="rp-save" type="button" class="primary">Save finding (whole pass)</button>
+            </div>
+            <div class="reflow-grid">
+              <label>Saved plan title<input id="rp-title" maxlength="110"></label>
+              <label>Original stencil aperture ledger finding<select id="rp-aperture"></select></label>
+              <label>Pad transfer check finding<select id="rp-transfer"></select></label>
+            </div>
+            <div id="rp-summary" class="metrics"></div>
+            <div id="rp-beats" class="table-scroll"></div>
+            <div id="rp-pads"></div>
+            <div id="rp-attachments"></div>
+          </div>
+          <h3>Saved whole-pass findings</h3>
+          <div id="reflow-saved-plans" class="findings"></div>
+        </section>
+
+        <section id="reflow-run-view" hidden>
+          <div class="reflow-toolbar">
+            <label>Saved plan / work order<select id="rr-plan-select"></select></label>
+            <button id="rr-new" type="button">New independent oven record</button>
+          </div>
+          <p class="soft-note">Transcribe the returned light-box sheet probe by probe and beat by beat. Leave an obscured needle blank — it is listed as pending, never filled with a predicted temperature. The heat schedule can differ from the plan; the check uses these actual readings.</p>
+          <label>Oven record title<input id="rr-title" maxlength="110"></label>
+          <h3>Furnace-entry actual temperatures (original sheet)</h3>
+          <div id="rr-entry" class="entry-grid"></div>
+          <h3>Actual beat readings</h3>
+          <div id="rr-matrix" class="table-scroll"></div>
+          <div class="reflow-toolbar">
+            <button id="rr-check" type="button" class="primary">Check actual run</button>
+            <button id="rr-verify" type="button" hidden>Verify record</button>
+            <input id="rr-reviewer" maxlength="50" placeholder="Inspector initials">
+            <input id="rr-note" maxlength="700" placeholder="Review note">
+          </div>
+          <div id="rr-verdict"></div>
+          <h3>Saved independent oven records</h3>
+          <div id="reflow-saved-runs" class="findings"></div>
+        </section>
+      </section>
       <section id="exchange-panel" hidden>
         <section class="section-head"><h2>Evidence exchange</h2><p>Package selected findings with their source photographs for a field handoff.</p></section>
         <div id="exchange-items"></div>
@@ -115,6 +222,7 @@
       <div id="other-captures" class="field"></div>
       <div id="parameter-fields"></div>
       <label id="saved-aperture-field" class="field" hidden>Saved stencil aperture<select id="saved-aperture" aria-label="Saved stencil aperture"></select></label>
+      <label id="reflow-order-field" class="field" hidden>Reflow work order<select id="reflow-order" aria-label="Saved reflow work order"></select></label>
       <div id="control-patches" hidden></div>
       <details><summary>Additional parameters</summary><label>Advanced options (JSON)<textarea id="advanced" rows="4" placeholder="{}"></textarea></label></details>
       <div class="tool-actions"><button id="preview" disabled>Preview</button><button id="save" class="primary" disabled>Save finding</button></div>

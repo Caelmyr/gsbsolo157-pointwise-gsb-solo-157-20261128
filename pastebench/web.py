@@ -23,6 +23,8 @@ from .render import LAYERS, PALETTES, inspection_view, png_bytes, result_image
 from .reviews import change_status, review_directory
 from .spot_sheet import contact_sheet, replay_spots
 from .store import BrokenEvidence, MissingRecord, StaleRecord, WorkspaceStore
+from . import thermal_store
+from .reflow import build_plans, parse_card, plan_pass, public_plan
 from .values import InputError, boolean, integer, mapping, sequence, text_value
 
 
@@ -68,6 +70,7 @@ def create_app(data_root=None):
     app.config["MAX_FORM_MEMORY_SIZE"] = 600 * 1024
     app.config["MAX_FORM_PARTS"] = 30
     store = WorkspaceStore(data_root or os.getenv("PASTEBENCH_DATA", "data"))
+    thermal_store.install_thermal_schema(store)
 
     @app.after_request
     def shape_response(response):
@@ -343,6 +346,80 @@ def create_app(data_root=None):
         spots = store.spot_readings(capture_id)
         return jsonify(replay_spots(store.load_frame(capture), spots))
 
+    @app.get("/api/workspaces/<workspace_id>/reflow/cards")
+    def reflow_cards(workspace_id):
+        return jsonify(cards=thermal_store.list_cards(store, workspace_id))
+
+    @app.post("/api/workspaces/<workspace_id>/reflow/cards")
+    def reflow_card_create(workspace_id):
+        return jsonify(thermal_store.create_card(store, workspace_id, payload())), 201
+
+    @app.get("/api/reflow/cards/<card_id>")
+    def reflow_card_read(card_id):
+        return jsonify(thermal_store.read_card(store, card_id))
+
+    @app.put("/api/reflow/cards/<card_id>")
+    def reflow_card_update(card_id):
+        return jsonify(thermal_store.update_card(store, card_id, payload()))
+
+    @app.delete("/api/reflow/cards/<card_id>")
+    def reflow_card_delete(card_id):
+        return jsonify(thermal_store.delete_card(store, card_id))
+
+    @app.post("/api/workspaces/<workspace_id>/reflow/plan")
+    def reflow_plan(workspace_id):
+        store.find_workspace(workspace_id)
+        data = payload()
+        if data.get("card_id"):
+            card = thermal_store.read_card(store, str(data["card_id"]))["card"]
+        else:
+            card = parse_card(data.get("card"))
+        proposals = build_plans(card)
+        return jsonify({"card": card, "proposals": [public_plan(card, item) for item in proposals],
+                        "simulation_rule": "Each beat approaches that mode equilibrium by the card ratio, "
+                                           "snapped to the nearest degree with 0.5 rounded up."})
+
+    @app.post("/api/workspaces/<workspace_id>/reflow/simulate")
+    def reflow_simulate(workspace_id):
+        store.find_workspace(workspace_id)
+        data = payload()
+        if data.get("card_id"):
+            card = thermal_store.read_card(store, str(data["card_id"]))["card"]
+        else:
+            card = parse_card(data.get("card"))
+        schedule = sequence(data.get("schedule"), "Beat schedule", 1, 80)
+        check = plan_pass(card, schedule)
+        return jsonify({"card": card, "check": check})
+
+    @app.get("/api/workspaces/<workspace_id>/reflow/plans")
+    def reflow_plans(workspace_id):
+        return jsonify(plans=thermal_store.list_plans(store, workspace_id))
+
+    @app.post("/api/workspaces/<workspace_id>/reflow/plans")
+    def reflow_plan_save(workspace_id):
+        return jsonify(thermal_store.save_plan(store, workspace_id, payload())), 201
+
+    @app.get("/api/reflow/plans/<plan_id>")
+    def reflow_plan_read(plan_id):
+        plan = thermal_store.read_plan(store, plan_id)
+        check = plan_pass(plan["card_snapshot"], plan["schedule"])
+        return jsonify(plan | {"check": check})
+
+    @app.get("/api/workspaces/<workspace_id>/reflow/runs")
+    def reflow_runs(workspace_id):
+        return jsonify(runs=thermal_store.list_runs(store, workspace_id))
+
+    @app.post("/api/workspaces/<workspace_id>/reflow/runs")
+    def reflow_run_create(workspace_id):
+        return jsonify(thermal_store.create_run(store, workspace_id, payload())), 201
+
+    @app.get("/api/reflow/runs/<run_id>")
+    def reflow_run_read(run_id):
+        return jsonify(thermal_store.read_run(store, run_id))
+
+    @app.post("/api/reflow/runs/<run_id>/review")
+    def reflow_run_review(run_id):
+        return jsonify(thermal_store.review_run(store, run_id, payload())), 201
 
     return app
 

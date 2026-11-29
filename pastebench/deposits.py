@@ -45,13 +45,20 @@ def paste_transfer(frame, params):
     old=int(observed.sum())
     total=int(target.sum())
     prints=int(deposit.sum())
+    order=params.get("reflow_order_id")
+    order_note=""
+    if order is not None:
+        from .values import record_id
+        record_id(order,"reflow work order")
+        order_note=f" Linked to saved reflow work order {order[:8]}."
     return {
         "title":"Pad transfer check","annotation":[[left,row],[right,row]],
         "statistics":{"expected_aperture_pixels":total,"original_stations":old,
                       "paste_bright_pixels":prints,"native_coverage":share(old,total),
                       "paste_share_of_measured":share(prints,old),
                       "apparent_paste_length_um":rounded(prints*frame.metadata.mm_per_pixel*1000,4)},
-        "legend":"Checks native optical response inside the original stencil opening. This line does not measure deposit height."
+        "reflow_order_id":order,
+        "legend":"Checks native optical response inside the original stencil opening. This line does not measure deposit height."+order_note
     },{"main":np.where(observed,luma,np.nan),"support":observed,"selection":deposit,"uncertain":target & ~native}
 
 

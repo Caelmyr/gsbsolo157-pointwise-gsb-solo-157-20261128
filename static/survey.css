@@ -124,3 +124,33 @@ dialog label{display:block;margin:9px 0}
 #control-patches{margin:9px 0;display:grid;gap:7px}
 .control-patch-fields{display:grid;gap:5px;grid-template-columns:1fr;min-width:0}
 .control-patch-fields > :is(button,select,input){width:100%}
+
+#reflow-panel{padding-bottom:30px}
+.subtabs{display:flex;gap:6px;margin:6px 0 14px}
+.subtabs button{background:var(--paper);font-size:12px}
+.subtabs button[aria-current]{background:#dce8f0;border-color:#8fb0c6;font-weight:650}
+.reflow-toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:flex-end;margin:12px 0}
+.reflow-toolbar label{font-size:12px;color:var(--soft);min-width:180px;flex:1}
+.reflow-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:10px 0}
+.reflow-block{background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:13px;margin-bottom:12px}
+.reflow-block h3{margin-bottom:9px}
+.reflow-block label{display:block;font-size:12px;margin:7px 0;color:var(--soft)}
+.reflow-block table input,.reflow-block table select{min-width:74px;padding:5px 6px;font-size:12px}
+.reflow-block table td{white-space:nowrap}
+.mini{padding:4px 7px;font-size:11px}
+.soft-note{color:var(--soft);font-size:12px;margin:6px 0}
+.error-note{color:#a74432;font-size:12px;font-weight:650;margin:6px 0}
+#reflow-proposals{display:grid;gap:8px;margin:10px 0}
+#reflow-proposals button{text-align:left}
+#reflow-proposals small{display:block;color:var(--soft);margin-top:3px}
+.status-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-left:7px}
+.status-passed,.status-verified{background:#d8ecdc;color:#1d5e34}
+.status-failed,.status-retake{background:#f3d5cf;color:#8d3220}
+.status-pending{background:#f5e8c8;color:#7a5c17}
+.status-not-promised,.status-not-recorded{background:#e4e8ec;color:#5a6b78}
+.entry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:8px 0}
+#rr-matrix table input{min-width:64px;padding:5px}
+#rr-verdict details{background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:9px;margin:8px 0}
+#reflow-saved-plans button,#reflow-saved-runs button{text-align:left}
+#reflow-saved-runs button{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#reflow-card-notice.error{color:#a74432}
